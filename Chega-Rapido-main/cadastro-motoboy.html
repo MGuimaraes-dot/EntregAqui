@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cadastro Motoboy - EntregAqui</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 body{font-family:Arial;background:#f5f5f5;padding:15px;margin:0}
 .card{background:#fff;max-width:480px;margin:auto;padding:20px;border-radius:12px}
@@ -96,14 +96,23 @@ function mostrar(id, texto, cor){
 function setFoto(tipo, input, idImg, idOk){
   const file = input.files[0];
   if(!file) return;
-  // Converte pra base64 na hora, assim já fica salva na memória
   const reader = new FileReader();
   reader.onload = e => {
-    arquivos[tipo] = e.target.result; // aqui já é o código da foto
-    const img = document.getElementById(idImg);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const max = 1024;
+      let w = img.width, h = img.height;
+      if(w > max){ h = h * max / w; w = max; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      arquivos[tipo] = canvas.toDataURL('image/jpeg', 0.7);
+      const preview = document.getElementById(idImg);
+      preview.src = arquivos[tipo];
+      preview.style.display = 'block';
+      document.getElementById(idOk).style.display = 'block';
+    };
     img.src = e.target.result;
-    img.style.display = 'block';
-    document.getElementById(idOk).style.display = 'block';
   };
   reader.readAsDataURL(file);
 }
